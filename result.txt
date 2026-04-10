@@ -1,0 +1,40 @@
+(sdd) ee715-3090@ee715-3090:~/文件/SDD FINAL VER5$ python run_sdd_final.py --local "data/kodak/kodim01.png"   --remote "data/kodak/kodim24.png"  --rsi-scale 3150000.0 --use-diffusion
+
+============================================================
+🚀 SDD Final Physics Simulation (RSI=3150000.0x)
+⚙️  硬體設定: AUX_DISABLE_IQPA = False (Config 預設)
+🧠 AI-SIC (Diffusion) 啟用狀態: True
+============================================================
+
+➜ 生成干擾源 (Local TX)... ✅
+➜ 生成期望訊號 (Remote TX)... ✅
+➜ 執行 Aux-TX 類比物理模擬... ✅
+➜ 執行 Diffusion AI-SIC 去噪精修... ✅
+➜ 執行 NTSCC 語意解碼... ✅
+
+============================================================
+📊 最終物理實驗報告 (Final Report)
+============================================================
+【實驗配置】
+  干擾強度: 3150000.0x (Scale)
+  AUX 硬體: False (預補償真實硬體)
+  後端去噪: DIFFUSION
+
+【SINR 物理演進】
+  1. 原始輸入: -60.04 dB
+  2. 類比消除:   6.48 dB  (Gain: +66.52 dB) [Aux-TX]
+  3. 數位消除: (Diffusion 隱式去噪，無計算 SINR)  [Diffusion]
+
+【最終性能】
+  Total SIC: N/A (直接觀察下方 PSNR)
+  PSNR:      30.97 dB  <-- 關鍵結果！
+
+✅ 實驗成功！高畫質還原 (PSNR > 30dB)
+(sdd) ee715-3090@ee715-3090:~/文件/SDD FINAL VER5$ python visualize_sdd_results.py --output result.png
+============================================================
+SDD Results Visualization (修復版 v3)
+============================================================
+模式：AI Assisted (DIFFUSION)
+PSNR：30.97 dB
+✅ 原圖載入成功（bridge_rx/img_original_remote.png）
+✅ 圖表已儲存：result.png

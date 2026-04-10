@@ -1,0 +1,88 @@
+(sdd) ee715-3090@ee715-3090:~/文件/SDD FINAL VER4$ python run_sdd_final.py   --local "data/kodak/kodim01.png"   --remote "data/kodak/kodim02.png"   --backend mp   --rsi-scale 3150000.0   --use-diffusion   --aux-disable-iqpa False
+
+============================================================
+🚀 SDD Final Physics Simulation (RSI=3150000.0x)
+⚙️  硬體設定: AUX_DISABLE_IQPA = False (Argparse 覆寫)
+🧠 AI-SIC (Diffusion) 啟用狀態: True
+============================================================
+
+➜ 生成干擾源 (Local TX)... ✅
+➜ 生成期望訊號 (Remote TX)... ✅
+➜ 執行 Aux-TX 類比物理模擬... ✅
+➜ 執行 Diffusion AI-SIC 去噪精修... ✅
+➜ 執行 NTSCC 語意解碼... ✅
+
+============================================================
+📊 最終物理實驗報告 (Final Report)
+============================================================
+【實驗配置】
+  干擾強度: 3150000.0x (Scale)
+  AUX 硬體: False (預補償真實硬體)
+  後端去噪: DIFFUSION
+
+【SINR 物理演進】
+  1. 原始輸入: -60.04 dB
+  2. 類比消除:   6.48 dB  (Gain: +66.52 dB) [Aux-TX]
+  3. 數位消除: (Diffusion 隱式去噪，無計算 SINR)  [Diffusion]
+
+【最終性能】
+  Total SIC: N/A (直接觀察下方 PSNR)
+  PSNR:      34.25 dB  <-- 關鍵結果！
+
+✅ 實驗成功！高畫質還原 (PSNR > 30dB)
+
+
+(sdd) ee715-3090@ee715-3090:~/文件/SDD FINAL VER4$ python sweep.py --mode ai_comp
+================================================================================
+🚀 SDD GENERALIZATION TEST START (MODE: AI_COMP)
+================================================================================
+
+--- Running rsi10000_precomp_analog ---
+
+--- Running rsi10000_precomp_digital ---
+
+--- Running rsi10000_precomp_diffusion ---
+
+--- Running rsi50000_precomp_analog ---
+
+--- Running rsi50000_precomp_digital ---
+
+--- Running rsi50000_precomp_diffusion ---
+
+--- Running rsi100000_precomp_analog ---
+
+--- Running rsi100000_precomp_digital ---
+
+--- Running rsi100000_precomp_diffusion ---
+
+--- Running rsi250000_precomp_analog ---
+
+--- Running rsi250000_precomp_digital ---
+
+--- Running rsi250000_precomp_diffusion ---
+
+--- Running rsi1e+06_precomp_analog ---
+
+--- Running rsi1e+06_precomp_digital ---
+
+--- Running rsi1e+06_precomp_diffusion ---
+
+--- Running rsi3.15e+06_precomp_analog ---
+
+--- Running rsi3.15e+06_precomp_digital ---
+
+--- Running rsi3.15e+06_precomp_diffusion ---
+
+--- Running rsi1e+07_precomp_analog ---
+
+--- Running rsi1e+07_precomp_digital ---
+
+--- Running rsi1e+07_precomp_diffusion ---
+
+Generating Plots...
+
+[OK] Saved successfully to 'results_sweep_ai_comp_generalization' directory:
+  - sweep_results_ai_comp.csv
+  - plot_sinr_ai_comp.png
+  - plot_psnr_ai_comp.png
+SWEEP DONE

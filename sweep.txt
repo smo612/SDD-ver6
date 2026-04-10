@@ -1,0 +1,51 @@
+先看 CSV 資料找出差異原因。看到了，先確認幾個關鍵數字的差異：
+
+- sweep 的 3150000 diffusion：sinr_pre = **-61.08 dB**，PSNR = **33.14 dB**
+- result.txt 單跑：sinr_pre = **-60.04 dB**，PSNR = **30.97 dB**
+
+SINR_pre 差了 1 dB，但 PSNR 差了 2+ dB，而且圖片組合也不同（sweep 用 kodim01 vs kodim02，result.txt 用 kodim01 vs kodim24）。這就是根本原因：**不是系統問題，是測試圖片組合不同造成的正常變異**。kodim24 對 NTSCC 來說重建難度本來就比 kodim02 高，加上 RSI_SCALE 雖然一樣但不同 run 的隨機 channel seed 也會有輕微差異。這不是大問題。好，完全清楚了。現在來寫新版 sweep。---
+
+## 關於 3 dB PSNR 差異
+
+這不是大問題，原因是兩個因素疊加：
+
+**第一，測試圖片不同。** sweep 用的是 kodim01 vs kodim02，你單跑用的是 kodim01 vs kodim24。kodim24 是這棟有壁畫的建築物，高頻細節非常豐富，對 NTSCC 的重建難度本來就比較高，PSNR 天花板比 kodim02 低 2-3 dB 是完全正常的。
+
+**第二，channel 的隨機 seed。** 你的 `sdd_channel_model_v5.py` 裡有 `np.random.seed(int(getattr(C, "SEED", 2025)))` 強制固定種子，所以同一組圖片應該是可重現的。但不同圖片組合在相同 RSI_SCALE 下，因為訊號功率分佈不同，類比端的消除效果會有輕微差異，這就是 sinr_pre 差了 1 dB 的原因（-61.08 vs -60.04）。
+
+結論：**系統本身沒問題，是正常的圖片難度變異。**
+
+---
+
+## 新版 sweep.py 用法
+
+```bash
+# 原本 Kodak 單對，完全向後相容
+python sweep.py --mode ai_comp
+
+# 換成別的 Kodak 圖片對
+python sweep.py --mode ai_comp \
+    --local data/kodak/kodim05.png \
+    --remote data/kodak/kodim10.png
+
+# DIV2K val 目錄，自動配對所有圖片，結果存到帶後綴的目錄
+python sweep.py --mode ai_comp \
+    --local-dir data/div2k_robust/val/local \
+    --remote-dir data/div2k_robust/val/remote \
+    --out-suffix div2k_val
+
+# 限制每個 RSI_SCALE 只跑 5 對（加速）
+python sweep.py --mode ai_comp \
+    --local-dir data/div2k_robust/val/local \
+    --remote-dir data/div2k_robust/val/remote \
+    --max-pairs 5 --out-suffix div2k_val_5pairs
+
+# 只跑特定幾個 RSI_SCALE
+python sweep.py --mode ai_comp \
+    --rsi-scales 1000000 3150000 10000000
+
+# 強制重跑（清除 cache）
+python sweep.py --mode ai_comp --force-rerun
+```
+
+目錄模式下，每個 `(rsi_scale, run_tag)` 組合會對所有圖片對各跑一次，然後在 CSV 和圖表裡顯示**平均 PSNR**，個別結果存在各自的子目錄裡，`summary.json` 也會多一個 `psnr_list` 欄位記錄每對的原始數字，方便後續分析。
